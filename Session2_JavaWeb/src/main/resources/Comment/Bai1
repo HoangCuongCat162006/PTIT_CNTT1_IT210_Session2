@@ -1,0 +1,10 @@
+BÀI 1 – PHÂN TÍCH NGẮN
+
+1. Nếu DispatcherServlet mapping là "/api/*" thì nó chỉ xử lý các URL bắt đầu bằng /api/.
+Vì vậy URL /welcome không được bắt, nên trình duyệt báo 404.
+
+2. Nếu @ComponentScan quét sai package, Spring sẽ không tìm thấy WelcomeController.
+Khi đó dù request vào được DispatcherServlet thì vẫn không có controller xử lý.
+
+3. Nếu chỉ sửa lỗi mapping mà không sửa lỗi component scan thì ứng dụng vẫn chưa chạy được.
+Lý do là Spring vẫn không tìm thấy controller để map URL /welcome.

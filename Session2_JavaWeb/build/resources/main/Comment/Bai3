@@ -1,0 +1,28 @@
+# Phân tích Scope và Race Condition
+
+## 1. Tại sao lỗi đăng nhập phải lưu vào Request Scope?
+Thông báo lỗi đăng nhập chỉ cần tồn tại trong đúng request xử lý đăng nhập sai. Sau khi request kết thúc, thông báo nên biến mất.
+
+Nếu lưu nhầm vào Session Scope thì lỗi sẽ còn tồn tại ở các request sau. Người dùng có thể đã đăng nhập đúng nhưng vẫn nhìn thấy thông báo lỗi cũ, gây lẫn dữ liệu và sai nghiệp vụ.
+
+## 2. Tại sao totalViewCount phải lưu vào Application Scope?
+`totalViewCount` là số lượt xem đơn hàng của toàn hệ thống, nên phải dùng `Application Scope` để tất cả người dùng cùng nhìn thấy một giá trị chung.
+
+Nếu lưu vào `Session Scope` thì mỗi nhân viên sẽ có một biến đếm riêng:
+- Nhân viên A có thể thấy 2
+- Nhân viên B có thể thấy 1
+- Hệ thống không có một tổng số chung
+
+Như vậy sẽ sai yêu cầu bài toán.
+
+
+## 3. Race Condition là gì?
+Race Condition là tình huống nhiều request cùng truy cập và sửa một dữ liệu chung tại cùng một thời điểm, làm kết quả cuối cùng bị sai.
+
+Ví dụ đoạn code sau có thể gây Race Condition:
+
+```java
+Integer count = (Integer) application.getAttribute("totalViewCount");
+if (count == null) count = 0;
+count++;
+application.setAttribute("totalViewCount", count);

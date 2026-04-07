@@ -1,0 +1,47 @@
+# security_report.md
+
+#1. XSS là gì?
+XSS là lỗ hổng cho phép kẻ xấu chèn mã JavaScript hoặc HTML độc hại vào trang web. Nếu dữ liệu người dùng nhập được hiển thị lại mà không escape, trình duyệt có thể thực thi đoạn script đó.
+
+Ví dụ input:
+<script>alert(1)</script>
+
+Nếu in trực tiếp bằng `${keyword}` thì có nguy cơ script bị chạy.
+Nếu dùng `<c:out value="${keyword}" />` thì ký tự đặc biệt sẽ được escape, nên chỉ hiển thị dạng text và không popup.
+
+
+# 2. Vì sao `<c:out>` an toàn hơn `${keyword}`?
+- `${keyword}`: xuất dữ liệu trực tiếp ra HTML.
+- `<c:out>`: escape các ký tự như `<`, `>`, `"` nên chống XSS tốt hơn.
+
+Ví dụ input:
+<script>alert(1)</script>
+
+Hiển thị bằng `${keyword}`:
+- Có thể tạo ra đúng thẻ `<script>` và chạy popup.
+
+Hiển thị bằng `<c:out>`:
+- Sẽ hiện thành `&lt;script&gt;alert(1)&lt;/script&gt;`
+- Chỉ là văn bản, không chạy script.
+# 3. Khác nhau giữa `<c:if>` và `<c:choose>`
+- `<c:if>` dùng khi chỉ có 1 điều kiện.
+- `<c:choose>` dùng khi có nhiều trường hợp khác nhau, giống `if - else if - else` trong Java.
+
+Trong bài này:
+- Phần Giá vé nên dùng `<c:choose>` vì có 2 trường hợp: miễn phí hoặc có giá.
+- Phần Vé còn lại nên dùng `<c:choose>` vì có 3 trường hợp: hết vé, sắp hết, còn nhiều.
+
+# 4. `<c:url>` giải quyết vấn đề gì?
+`<c:url>` giúp tạo URL đúng theo context path của ứng dụng.
+
+Ví dụ:
+- Nếu hardcode `href="/events/1/book"` thì khi deploy app ở `/ticketing` sẽ sai link.
+- Nếu dùng `<c:url value="/events/${event.id}/book"/>` thì link sẽ tự thành `/ticketing/events/1/book`.
+
+=> Vì vậy dùng `<c:url>` sẽ an toàn hơn khi đổi tên project hoặc context path.
+
+# 5. Kết luận
+- File `search.jsp` không có scriptlet.
+- Dữ liệu người dùng nhập được hiển thị qua `<c:out>`.
+- Có kiểm tra `not empty events` trước khi dùng `events[0]`.
+- Dùng đúng JSTL Jakarta cho Tomcat 10+.

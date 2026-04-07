@@ -1,0 +1,19 @@
+BÀI 2 – PHÂN TÍCH NGẮN
+
+1. <%! private int requestCounter = 0; %>
+Biến dùng chung cho nhiều request, dễ gây sai dữ liệu.
+
+2. <% ... %>
+JSP đang xử lý quá nhiều Java code, vi phạm nguyên tắc View ngốc nghếch.
+
+3. for (...) và if (...) trong JSP
+Logic vòng lặp và xếp loại đang viết trong View, khó bảo trì.
+
+4. <%= sv.getFullName() %>
+In trực tiếp dữ liệu, có nguy cơ XSS.
+
+5. <%= sv.getScore()%>;
+Dư dấu chấm phẩy, hiển thị sai.
+
+6. <!-- ... -->
+HTML comment vẫn gửi ra trình duyệt, không phù hợp cho ghi chú nội bộ.
